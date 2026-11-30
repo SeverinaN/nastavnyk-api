@@ -36,4 +36,31 @@ describe("registerUser", () => {
       "Email already registered",
     );
   });
+
+  it("trims and lowercases the email before saving it", () => {
+    const user = registerUser({ ...validInput, email: "  New.User@Example.COM " });
+
+    expect(user.email).toBe("new.user@example.com");
+    expect(userRepository.findByEmail("new.user@example.com")).toEqual(user);
+  });
+
+  it("reports email and password errors together", () => {
+    expect(() =>
+      registerUser({ ...validInput, email: "not-an-email", password: "short" }),
+    ).toThrow(
+      expect.objectContaining({
+        code: "INVALID_INPUT",
+        fields: {
+          email: ["must be a valid email"],
+          password: ["must be between 8 and 72 characters"],
+        },
+      }),
+    );
+  });
+
+  it("reports a taken email with the EMAIL_TAKEN code and no field errors", () => {
+    expect(() => registerUser({ ...validInput, email: "john@example.com" })).toThrow(
+      expect.objectContaining({ code: "EMAIL_TAKEN", fields: {} }),
+    );
+  });
 });

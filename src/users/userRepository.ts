@@ -12,6 +12,10 @@ const SEED_USERS: User[] = [
 let users: User[] = [];
 
 export const userRepository = {
+  findById(id: number): User | undefined {
+    return users.find((u) => u.id === id);
+  },
+
   findByEmail(email: string): User | undefined {
     return users.find((u) => u.email === email);
   },
@@ -24,6 +28,16 @@ export const userRepository = {
     const user: User = { id: users.length + 1, ...data };
     users.push(user);
     return user;
+  },
+
+  // Замінює запис копією, щоб раніше отримані об'єкти не змінювалися.
+  updateEmail(id: number, email: string): User | undefined {
+    const index = users.findIndex((u) => u.id === id);
+    if (index === -1) return undefined;
+
+    const updated: User = { ...users[index], email };
+    users[index] = updated;
+    return updated;
   },
 
   // Повертає сховище до початкових даних. Використовується в тестах.
